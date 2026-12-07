@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - PhishGuard AI{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-badge">
+        <i class="fa-solid fa-brain"></i> Machine Learning & Explainable AI (SHAP)
+    </div>
+    <h1 class="hero-title">Intelligent Phishing Website Detection</h1>
+    <p class="hero-subtitle">
+        Enter any website URL to extract 81 multidimensional lexical, domain, security, and DOM-based indicators. 
+        Evaluated using an optimized <strong>XGBoost classifier (96.11% accuracy, 96.13% F1-score)</strong> with interpretable factor decomposition.
+    </p>
+
+    <!-- URL Submission Form -->
+    <div class="search-card">
+        <form id="urlForm" action="{{ url_for('analyze') }}" method="POST" class="url-form">
+            <div class="input-group">
+                <span class="input-icon"><i class="fa-solid fa-globe"></i></span>
+                <input 
+                    type="text" 
+                    id="urlInput" 
+                    name="url" 
+                    class="url-input" 
+                    placeholder="Enter website URL (e.g. https://www.example.com or suspicious domain)..." 
+                    required
+                    autocomplete="off"
+                >
+                <button type="submit" id="analyzeBtn" class="btn btn-primary">
+                    <span class="btn-text"><i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Website</span>
+                    <span class="btn-loading d-none"><i class="fa-solid fa-circle-notch fa-spin"></i> Inspecting...</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- Loading Feedback Banner (Hidden by default) -->
+        <div id="loadingBanner" class="loading-banner d-none">
+            <div class="spinner"></div>
+            <div class="loading-text">
+                <strong>Extracting 81 Website Indicators...</strong>
+                <p>Executing lexical parsing, checking domain security heuristics, and calculating localized SHAP contributions.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-database"></i></div>
+            <div class="stat-content">
+                <span class="stat-value">11,430</span>
+                <span class="stat-label">Benchmark Samples</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-sliders"></i></div>
+            <div class="stat-content">
+                <span class="stat-value">81 Features</span>
+                <span class="stat-label">Lexical, DOM & Security</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-bullseye"></i></div>
+            <div class="stat-content">
+                <span class="stat-value">96.11%</span>
+                <span class="stat-label">Test Accuracy</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-diagram-project"></i></div>
+            <div class="stat-content">
+                <span class="stat-value">SHAP XAI</span>
+                <span class="stat-label">Local Explainability</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Curated Benchmark Examples -->
+    <div class="examples-section">
+        <div class="section-header">
+            <h3><i class="fa-solid fa-flask"></i> Quick Test: Benchmark Examples</h3>
+            <p>Click any test case below to populate the URL input field and evaluate the detection pipeline.</p>
+        </div>
+        <div class="examples-grid">
+            {% for ex in example_urls %}
+            <div class="example-card example-{{ ex.category }}" onclick="populateUrl('{{ ex.url }}')">
+                <div class="example-header">
+                    <span class="example-badge badge-{{ 'success' if ex.category == 'legitimate' else 'danger' }}">
+                        {{ ex.label }}
+                    </span>
+                    <i class="fa-solid fa-arrow-right-long example-arrow"></i>
+                </div>
+                <div class="example-url">{{ ex.url }}</div>
+                <div class="example-desc">{{ ex.description }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

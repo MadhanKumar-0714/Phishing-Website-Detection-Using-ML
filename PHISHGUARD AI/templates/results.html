@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - PhishGuard AI{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    
+    <!-- Top Action Bar -->
+    <div class="results-top-bar">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i> Analyze Another URL
+        </a>
+        <div class="analyzed-url-chip">
+            <span class="chip-label">Target URL:</span>
+            <span class="chip-value">{{ url }}</span>
+        </div>
+    </div>
+
+    <!-- Main Verdict Card -->
+    <div class="verdict-card verdict-{{ risk.badge_color }}">
+        <div class="verdict-header">
+            <div class="verdict-status">
+                <div class="status-icon-wrapper status-icon-{{ risk.badge_color }}">
+                    {% if risk.badge_color == 'success' %}
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    {% elif risk.badge_color == 'warning' %}
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    {% else %}
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <line x1="12" y1="8" x2="12" y2="12"/>
+                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                    {% endif %}
+                </div>
+                <div>
+                    <span class="verdict-subtitle">Model Classification Result</span>
+                    <h2 class="verdict-title">{{ prediction.label }} Website</h2>
+                    <span class="badge badge-{{ risk.badge_color }}">{{ risk.risk_level }}</span>
+                </div>
+            </div>
+            
+            <!-- Probability Gauge Card -->
+            <div class="prob-box">
+                <div class="prob-title">Phishing Probability</div>
+                <div class="prob-number" style="color: {{ risk.color_hex }};">
+                    {{ prediction.phishing_percentage }}%
+                </div>
+                <div class="prob-bar-container">
+                    <div class="prob-bar-fill" style="width: {{ prediction.phishing_percentage }}%; background-color: {{ risk.color_hex }};"></div>
+                </div>
+                <div class="prob-subtext">Legitimate: {{ prediction.legitimate_percentage }}%</div>
+            </div>
+        </div>
+
+        <!-- Risk Summary & Security Recommendation -->
+        <div class="verdict-details">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-circle-nodes"></i> Threat Assessment Summary</h4>
+                <p>{{ risk.summary }}</p>
+            </div>
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-user-shield"></i> Recommended User Action</h4>
+                <p><strong>{{ risk.recommendation }}</strong></p>
+            </div>
+        </div>
+
+        <!-- Detected Security Triggers -->
+        {% if risk.triggers %}
+        <div class="triggers-block">
+            <h4><i class="fa-solid fa-triangle-exclamation"></i> Notable Risk Indicators Detected:</h4>
+            <ul>
+                {% for trig in risk.triggers %}
+                <li>{{ trig }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Diagnostics & Inspection Metadata -->
+    <div class="meta-grid">
+        <div class="meta-card">
+            <span class="meta-title"><i class="fa-solid fa-server"></i> Web Fetch Status</span>
+            <span class="meta-val">{{ metadata.fetch_status }}</span>
+        </div>
+        <div class="meta-card">
+            <span class="meta-title"><i class="fa-solid fa-arrows-split-up-and-left"></i> HTTP Redirects</span>
+            <span class="meta-val">{{ metadata.redirects_count }} (External: {{ metadata.is_external_redirect }})</span>
+        </div>
+        <div class="meta-card">
+            <span class="meta-title"><i class="fa-solid fa-microchip"></i> Features Evaluated</span>
+            <span class="meta-val">{{ total_features }} / 81 Features</span>
+        </div>
+        <div class="meta-card">
+            <span class="meta-title"><i class="fa-solid fa-code-branch"></i> Classifier Engine</span>
+            <span class="meta-val">{{ prediction.model_name }} (Colab Export)</span>
+        </div>
+    </div>
+
+    <!-- Explainable AI (SHAP) Multi-Visualization Section -->
+    <div class="xai-section">
+        <div class="section-card">
+            <div class="section-card-header">
+                <div>
+                    <h3><i class="fa-solid fa-diagram-project"></i> Explainable AI (XAI) Decision Deconstruction</h3>
+                    <p class="section-desc">
+                        Explore three complementary perspectives of the model's reasoning: individual feature contributions (SHAP),
+                        multi-dimensional risk across 5 architectural pillars, and step-by-step cumulative probability progression.
+                    </p>
+                </div>
+                <span class="badge badge-info"><i class="fa-solid fa-circle-check"></i> 3 XAI Visualizations</span>
+            </div>
+
+            <!-- XAI Visualization Switcher Navigation Tabs -->
+            <div class="xai-tabs-nav">
+                <button type="button" class="xai-tab-btn active" onclick="switchXaiTab('tab-all')">
+                    <i class="fa-solid fa-layer-group"></i> All 3 Visualizations (Full Suite)
+                </button>
+                <button type="button" class="xai-tab-btn" onclick="switchXaiTab('tab-shap')">
+                    <i class="fa-solid fa-chart-bar"></i> 1. Feature Contributions (SHAP)
+                </button>
+                <button type="button" class="xai-tab-btn" onclick="switchXaiTab('tab-radar')">
+                    <i class="fa-solid fa-compass-drafting"></i> 2. 5-Pillar Threat Profile (Radar)
+                </button>
+                <button type="button" class="xai-tab-btn" onclick="switchXaiTab('tab-progression')">
+                    <i class="fa-solid fa-chart-line"></i> 3. Cumulative Probability Flow
+                </button>
+            </div>
+
+            <!-- Visualization 1: Local SHAP Contribution Chart -->
+            <div id="tab-shap" class="xai-tab-content xai-viz-card mb-4 active">
+                <div class="xai-viz-header">
+                    <h4><i class="fa-solid fa-chart-bar"></i> Visualization 1: Local Feature Contributions (SHAP Values)</h4>
+                    <span class="badge badge-info">Additive Attribution ($E[f(X)] = {{ shap.base_value }}$)</span>
+                </div>
+                <div class="tab-caption">
+                    <strong>Local Feature Contributions:</strong> Deconstructs how each observed feature shifted the model's prediction log-odds away from the dataset expected value toward Phishing (Red, +SHAP) or Legitimate (Blue, -SHAP).
+                </div>
+                <div class="shap-chart-wrapper">
+                    <img src="{{ shap.chart_base64 }}" alt="SHAP Feature Contribution Plot" class="shap-img">
+                </div>
+            </div>
+
+            <!-- Visualizations 2 & 3: Multi-Pillar Radar & Probability Progression Flow -->
+            <div class="xai-grid-2col">
+                <!-- Visualization 2: 5-Pillar Radar Chart -->
+                <div id="tab-radar" class="xai-tab-content xai-viz-card active">
+                    <div class="xai-viz-header">
+                        <h4><i class="fa-solid fa-compass-drafting"></i> Visualization 2: 5-Pillar Cyber Threat Profile (Radar)</h4>
+                        <span class="badge badge-info">Architectural Security</span>
+                    </div>
+                    <div class="tab-caption">
+                        <strong>Multi-Dimensional Risk Profile:</strong> Benchmarks the target URL across 5 foundational cybersecurity dimensions against the average legitimate baseline in the research dataset.
+                    </div>
+                    <div class="shap-chart-wrapper">
+                        <img src="{{ shap.radar_base64 }}" alt="5-Pillar Threat Profile Radar Chart" class="shap-img">
+                    </div>
+                </div>
+
+                <!-- Visualization 3: Step-by-Step Cumulative Progression -->
+                <div id="tab-progression" class="xai-tab-content xai-viz-card active">
+                    <div class="xai-viz-header">
+                        <h4><i class="fa-solid fa-chart-line"></i> Visualization 3: Cumulative Probability Decision Progression</h4>
+                        <span class="badge badge-info">Sequential Convergence</span>
+                    </div>
+                    <div class="tab-caption">
+                        <strong>Step-by-Step Probability Flow:</strong> Traces how top features cumulatively updated the prior probability (50.0%) into the final classification output ({{ prediction.phishing_percentage }}%).
+                    </div>
+                    <div class="shap-chart-wrapper">
+                        <img src="{{ shap.progression_base64 }}" alt="Cumulative Probability Decision Progression Chart" class="shap-img">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SHAP Factor Breakdown Tables -->
+            <div class="shap-factors-grid mt-4">
+                <!-- Positive Contributing Factors (Toward Phishing) -->
+                <div class="factor-box factor-pos">
+                    <h4><i class="fa-solid fa-arrow-trend-up"></i> Top Phishing Drivers (+SHAP)</h4>
+                    {% if shap.positive_factors %}
+                    <table class="factor-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Observed Value</th>
+                                <th>Contribution</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in shap.positive_factors %}
+                            <tr>
+                                <td>
+                                    <strong>{{ f.feature }}</strong>
+                                    <div class="feat-desc">{{ f.description }}</div>
+                                </td>
+                                <td><code>{{ f.value }}</code></td>
+                                <td class="text-danger"><strong>+{{ "%.4f"|format(f.shap_value) }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="empty-note">No significant indicators pushed the prediction toward phishing.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Negative Contributing Factors (Toward Legitimate) -->
+                <div class="factor-box factor-neg">
+                    <h4><i class="fa-solid fa-arrow-trend-down"></i> Top Legitimate Anchors (-SHAP)</h4>
+                    {% if shap.negative_factors %}
+                    <table class="factor-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th>Observed Value</th>
+                                <th>Contribution</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in shap.negative_factors %}
+                            <tr>
+                                <td>
+                                    <strong>{{ f.feature }}</strong>
+                                    <div class="feat-desc">{{ f.description }}</div>
+                                </td>
+                                <td><code>{{ f.value }}</code></td>
+                                <td class="text-primary"><strong>{{ "%.4f"|format(f.shap_value) }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="empty-note">No significant indicators anchored the prediction toward legitimate.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full 81-Feature Inspection Accordion -->
+    <div class="features-accordion-section">
+        <div class="accordion-header" onclick="toggleAccordion('featuresAccordion')">
+            <div class="accordion-title">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Complete 81-Feature Numerical Vector (Inspect Raw Inputs)</span>
+            </div>
+            <i class="fa-solid fa-chevron-down accordion-icon" id="accordionIcon"></i>
+        </div>
+        <div class="accordion-content d-none" id="featuresAccordion">
+            <div class="search-filter-bar">
+                <input type="text" id="featureSearch" placeholder="Search feature by name..." onkeyup="filterFeatures()" class="filter-input">
+                <span class="filter-count" id="featureCountBadge">Showing {{ total_features }} of {{ total_features }} features</span>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table" id="featuresDataTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">Index</th>
+                            <th>Feature Identifier</th>
+                            <th style="width: 180px;">Extracted Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in features %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td><code>{{ f.name }}</code></td>
+                            <td><strong class="feat-val">{{ f.value }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Academic Disclaimer Banner -->
+    <div class="disclaimer-banner">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span>{{ risk.disclaimer }}</span>
+    </div>
+
+</div>
+{% endblock %}

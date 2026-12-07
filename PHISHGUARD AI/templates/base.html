@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PhishGuard AI - Explainable Phishing Detection{% endblock %}</title>
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom Application CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-brand">
+                <i class="fa-solid fa-shield-halved brand-icon"></i>
+                <span class="brand-text">PhishGuard <span class="brand-accent">AI</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <a href="{{ url_for('about') }}" class="nav-link"><i class="fa-solid fa-circle-info"></i> Research & Benchmarks</a>
+                <span class="nav-badge"><i class="fa-solid fa-microchip"></i> 81-Feature XGBoost XAI</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Block -->
+    <main class="main-container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h4>PhishGuard AI</h4>
+                <p>An Explainable Machine Learning Prototype for Phishing Website Detection and Threat Assessment.</p>
+                <p class="academic-note">Individual Research Project (7005SCN)</p>
+            </div>
+            <div class="footer-col">
+                <h4>Research Methodology</h4>
+                <p>Trained on the Mendeley Web Page Phishing Dataset (11,430 instances, 81 features) with 5-fold cross-validated XGBoost and localized Shapley Additive Explanations (SHAP).</p>
+            </div>
+            <div class="footer-col">
+                <h4>Academic Disclaimer</h4>
+                <p>This application is an educational and scientific research prototype. Predictions are probabilistic machine learning estimates and do not guarantee real-world immunity against evolving threats.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 PhishGuard AI Research Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Core Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
+

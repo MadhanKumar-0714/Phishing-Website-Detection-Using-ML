@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Research & Benchmarks - PhishGuard AI{% endblock %}
+
+{% block content %}
+<div class="about-container">
+    <div class="about-header">
+        <span class="hero-badge"><i class="fa-solid fa-graduation-cap"></i> 7005SCN Individual Research Project</span>
+        <h1>Research Methodology & Empirical Benchmarking</h1>
+        <p class="hero-subtitle">
+            Phishing Website Detection Using Machine Learning Techniques and Explainable Artificial Intelligence.
+        </p>
+    </div>
+
+    <!-- Research Aim & Objectives Grid -->
+    <div class="about-grid">
+        <div class="about-card">
+            <h3><i class="fa-solid fa-bullseye"></i> Research Aim</h3>
+            <p>
+                To develop and evaluate machine learning techniques for accurately detecting phishing websites, 
+                while using Explainable AI (SHAP) to provide understandable insights into the factors influencing phishing predictions.
+            </p>
+        </div>
+        <div class="about-card">
+            <h3><i class="fa-solid fa-database"></i> Mendeley Benchmark Dataset</h3>
+            <p>
+                Experiments utilize the Mendeley Web page phishing detection dataset (<em>dataset_B_05_2020.csv</em>) 
+                comprising 11,430 instances (5,715 legitimate and 5,715 phishing). Following duplicate removal and 
+                zero-variance feature elimination, exactly 81 predictive features were retained.
+            </p>
+        </div>
+    </div>
+
+    <!-- Comparative Results Table -->
+    <div class="section-card mt-4">
+        <div class="section-card-header">
+            <div>
+                <h3><i class="fa-solid fa-trophy"></i> Comparative Algorithmic Performance (Test Partition N = 2,286)</h3>
+                <p class="section-desc">Evaluated on an 80:20 stratified split. All metrics rounded to 4 decimal places.</p>
+            </div>
+            <span class="badge badge-success">XGBoost Selected as Champion</span>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Algorithm Architecture</th>
+                        <th>Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall (Sensitivity)</th>
+                        <th>F1-Score</th>
+                        <th>ROC-AUC</th>
+                        <th>False Negatives (FN)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in benchmarks %}
+                    <tr class="{% if loop.first %}highlight-row{% endif %}">
+                        <td>
+                            <strong>{{ b.model }}</strong>
+                            {% if loop.first %}
+                            <span class="badge badge-info ms-2">Deployed in Application</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ b.accuracy }}</td>
+                        <td>{{ b.precision }}</td>
+                        <td><strong>{{ b.recall }}</strong></td>
+                        <td><strong>{{ b.f1 }}</strong></td>
+                        <td>{{ b.roc_auc }}</td>
+                        <td><span class="badge {% if b.fn < 50 %}badge-success{% else %}badge-warning{% endif %}">{{ b.fn }} missed</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Research Questions Addressed -->
+    <div class="rq-section mt-4">
+        <h3><i class="fa-solid fa-clipboard-question"></i> Research Questions Addressed by the Prototype</h3>
+        <div class="rq-grid">
+            <div class="rq-card">
+                <h4>RQ1: Key Discriminative Features</h4>
+                <p>
+                    Feature importance analysis and SHAP identified search indexing (<code>google_index</code>), PageRank (<code>page_rank</code>), 
+                    subdomain tokens (<code>nb_www</code>), and numeric token ratios (<code>ratio_digits_url</code>) as the most critical indicators.
+                </p>
+            </div>
+            <div class="rq-card">
+                <h4>RQ2: Comparative Performance</h4>
+                <p>
+                    Ensemble gradient boosting (XGBoost) demonstrated superior generalisation with a 96.13% F1-score and minimized dangerous false negatives to 39, outperforming baseline Logistic Regression (76 missed) and Decision Trees (79 missed).
+                </p>
+            </div>
+            <div class="rq-card">
+                <h4>RQ3: Explainable AI & Usability</h4>
+                <p>
+                    PhishGuard AI translates complex multidimensional mathematical models into intuitive, user-friendly waterfall explanations, bridging the gap between algorithmic decisions and user comprehension.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
