@@ -404,24 +404,3 @@ The `.pkl` model files and generated CSV/NumPy outputs are derived project artef
 Include the dataset citation and relevant software citations in the dissertation and repository documentation in the format required by the institution. The exact dataset citation and licence should be copied from the authoritative dataset record rather than guessed.
 
 ---
-
-## 11. Reproducibility checklist
-
-Before submitting or publishing the repository:
-
-- [ ] Include the notebook and ensure it runs from top to bottom.
-- [ ] Include a clear `requirements.txt` with tested package versions.
-- [ ] Document where to obtain the dataset and its licence.
-- [ ] Confirm whether the dataset may be redistributed; exclude it if not.
-- [ ] Include the model and feature configuration if permitted and required by the application.
-- [ ] Ensure the application uses the same 81 feature names and ordering as the trained model.
-- [ ] Add and run application tests; document the actual results.
-- [ ] Add `.gitignore` entries for `.venv/`, `__pycache__/`, notebook checkpoints, secrets and temporary files.
-- [ ] Do not commit API keys, credentials, private URLs or other sensitive information.
-- [ ] Verify the repository tree and update this README if filenames or modules differ.
-
----
-
-## 12. Academic project disclaimer
-
-PhishGuard AI is an academic research prototype developed to investigate machine learning-based phishing website detection and explainability. Its outputs should be interpreted as model-generated estimates and not as a guarantee of website safety. The project authors accept no responsibility for decisions made solely on the basis of the prototype's predictions.
